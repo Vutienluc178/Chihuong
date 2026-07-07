@@ -1,0 +1,404 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công Cụ Tạo Prompt Sinh Phiếu Học Tập</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+            --info-text: #1e3a8a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-color);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .instructions-box {
+            background-color: var(--info-bg);
+            border: 1px solid var(--info-border);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--info-text);
+        }
+
+        .instructions-box h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #1e40af;
+        }
+
+        .instructions-box ol {
+            margin-left: 1.5rem;
+            color: #1e3a8a;
+        }
+
+        .instructions-box li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .instructions-box li:last-child {
+            margin-bottom: 0;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #334155;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+            color: #0f172a;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-section {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .prompt-output {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            margin-bottom: 1rem;
+            min-height: 200px;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Responsive design cho mobile */
+        @media (max-width: 640px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+            body {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Tạo Lệnh (Prompt) Sinh Phiếu Học Tập</h1>
+        <p class="subtitle">Trợ thủ đắc lực giúp giáo viên tạo bài tập nhanh chóng với AI</p>
+
+        <!-- Phần hướng dẫn sử dụng -->
+        <div class="instructions-box">
+            <h3>
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Hướng dẫn sử dụng
+            </h3>
+            <ol>
+                <li><strong>Nhập thông tin:</strong> Điền đầy đủ Môn học, Lớp, Chủ đề bài học và cấu hình các yêu cầu tùy chỉnh ở form bên dưới.</li>
+                <li><strong>Tạo lệnh (Prompt):</strong> Nhấn nút <strong>"Tạo Prompt"</strong> màu xanh. Hệ thống sẽ kết hợp các thông tin để tạo ra một câu lệnh hoàn chỉnh đóng vai 4 chuyên gia giáo dục.</li>
+                <li><strong>Sinh phiếu học tập:</strong> Nhấn <strong>"Sao chép Prompt"</strong> và dán câu lệnh đó vào các công cụ AI (như ChatGPT, Gemini, Claude...) để AI tự động thiết kế ra phiếu học tập kèm đáp án chuyên nghiệp.</li>
+            </ol>
+        </div>
+
+        <!-- Form nhập liệu -->
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="monHoc">Môn học</label>
+                <input type="text" id="monHoc" value="Toán học" placeholder="VD: Toán học, Tiếng Việt, Khoa học...">
+            </div>
+            <div class="form-group">
+                <label for="lop">Lớp</label>
+                <input type="text" id="lop" value="Lớp 2" placeholder="VD: Lớp 2, Lớp 5, Lớp 10...">
+            </div>
+            
+            <div class="form-group full-width">
+                <label for="chuDe">Tên chủ đề / Nội dung bài học</label>
+                <input type="text" id="chuDe" value="Phép cộng có nhớ trong phạm vi 100" placeholder="VD: Phép cộng có nhớ, Thể tích khối đa diện, Câu ghép...">
+            </div>
+
+            <div class="form-group">
+                <label for="soCau">Số lượng câu hỏi/bài tập</label>
+                <input type="number" id="soCau" value="10" min="1" max="100">
+            </div>
+            <div class="form-group">
+                <label for="doiTuong">Đối tượng học sinh</label>
+                <select id="doiTuong">
+                    <option value="Đại trà (Đa dạng mức độ từ Dễ đến Khó)">Đại trà (Mức độ từ Dễ đến Khó)</option>
+                    <option value="Học sinh khá giỏi (Cần nhiều câu vận dụng cao, tư duy)">Khá, Giỏi (Cần bài tập tư duy, nâng cao)</option>
+                    <option value="Học sinh cần bồi dưỡng thêm (Tập trung kiến thức cơ bản)">Cần kèm cặp (Trọng tâm kiến thức cơ bản)</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="ghiChu">Ghi chú thêm (Các yêu cầu đặc biệt về định dạng, ngữ cảnh...)</label>
+                <textarea id="ghiChu" placeholder="VD: Hãy lồng ghép thêm các bài toán liên hệ thực tế. Nếu là môn Toán, hãy định dạng công thức bằng LaTeX."></textarea>
+            </div>
+        </div>
+
+        <button onclick="generatePrompt()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Tạo Prompt
+        </button>
+
+        <!-- Phần hiển thị kết quả -->
+        <div class="result-section" id="resultSection">
+            <h2 style="font-size: 1.25rem; margin-bottom: 1rem; color: #0f172a;">Lệnh (Prompt) của bạn đã sẵn sàng:</h2>
+            <div class="prompt-output" id="promptOutput"></div>
+            <button class="btn-secondary" onclick="copyPrompt()">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Sao chép Prompt
+            </button>
+        </div>
+    </div>
+
+    <!-- Thông báo góc màn hình -->
+    <div class="toast" id="toast">Đã sao chép câu lệnh vào bộ nhớ tạm!</div>
+
+    <script>
+        // Thiết lập giá trị mặc định cho ghi chú hỗ trợ định dạng tốt nhất
+        document.getElementById('ghiChu').value = "Nếu có công thức toán/hóa học, hãy sử dụng định dạng LaTeX. Hãy sáng tạo lồng ghép ngữ cảnh thực tế hoặc câu chuyện nhỏ (như siêu thị, đi chơi, nhân vật hoạt hình...) để học sinh thấy thú vị hơn.";
+
+        function generatePrompt() {
+            const monHoc = document.getElementById('monHoc').value || '[Chưa nhập môn học]';
+            const lop = document.getElementById('lop').value || '[Chưa nhập lớp]';
+            const chuDe = document.getElementById('chuDe').value || '[Chưa nhập chủ đề]';
+            const soCau = document.getElementById('soCau').value || '10';
+            const doiTuong = document.getElementById('doiTuong').value;
+            const ghiChu = document.getElementById('ghiChu').value;
+
+            // Xây dựng template prompt
+            const promptTemplate = `Hãy đóng vai trò là một "Hội đồng Chuyên môn Giáo dục" bao gồm 4 thành viên xuất sắc:
+1. Một giáo viên kỳ cựu với 20 năm kinh nghiệm, am hiểu sâu sắc cấu trúc chương trình và các lỗi sai thường gặp của học sinh.
+2. Một nhà thiết kế nội dung, biết cách xây dựng bài tập theo cấu trúc Gamification (trò chơi hóa) đi từ dễ đến khó.
+3. Một người kể chuyện/truyền cảm hứng, biết lồng ghép các tình huống thực tế hoặc bối cảnh thú vị vào đề bài để giảm bớt sự khô khan.
+4. Một chuyên gia tâm lý học đường, luôn biết cách đặt các câu động viên khéo léo giúp học sinh tự tin.
+
+Nhiệm vụ của bạn là thiết kế một **Phiếu học tập môn ${monHoc}** dành cho học sinh **${lop}**.
+- Chủ đề bài học: **${chuDe}**
+- Số lượng: Khoảng **${soCau} câu hỏi/bài tập**.
+- Đối tượng học sinh: **${doiTuong}**.
+${ghiChu ? '- Ghi chú thêm: **' + ghiChu + '**' : ''}
+
+Bạn phải xuất ra kết quả với CẤU TRÚC CHÍNH XÁC như sau (Sử dụng định dạng Markdown):
+
+# [Tên Chủ Đề Thật Hấp Dẫn - Gợi Sự Tò Mò Cho Học Sinh]
+
+**🎯 Kiến thức trọng tâm:**
+[Tóm tắt siêu ngắn gọn, bản chất của bài học trong 2-3 câu để học sinh nhớ ngay kiến thức]
+
+---
+
+## PHẦN 1: PHIẾU BÀI TẬP (Phần in ra giao cho học sinh)
+
+*(Chèn 1 câu động viên ngắn gọn mở đầu)*
+
+**Chặng 1: Khởi động (Mức độ Nhận biết - Thông hiểu)**
+[Các bài tập/câu hỏi nền tảng cơ bản. Có thể lồng ghép yếu tố nối hình, điền khuyết...]
+
+**Chặng 2: Tăng tốc (Mức độ Vận dụng)**
+[Các bài tập tính toán/rèn kỹ năng chính của bài. Lồng ghép một chút tình huống thực tế, đố vui]
+
+**Chặng 3: Về đích (Mức độ Vận dụng cao / Mở rộng)**
+[Câu hỏi mang tính thử thách, đòi hỏi tư duy sâu hoặc ứng dụng giải quyết vấn đề thực tiễn]
+
+*(Chèn 1 câu chúc mừng/động viên hoàn thành ở cuối phiếu)*
+
+---
+
+## PHẦN 2: ĐÁP ÁN & LỜI GIẢI CHI TIẾT (Phần tách riêng cho giáo viên)
+
+*Lưu ý: Phần này phải tách biệt hoàn toàn để giáo viên có thể cắt ra dễ dàng trước khi phát cho học sinh.*
+
+**1. Bảng đáp án nhanh:**
+[Trình bày dưới dạng danh sách hoặc bảng (Table) ngắn gọn để chấm nhanh]
+
+**2. Lời giải chi tiết & Lưu ý sư phạm:**
+[Giải chi tiết các câu khó. Ở những chỗ học sinh hay sai, hãy đóng vai giáo viên 20 năm kinh nghiệm để thêm mục ⚠️ "Lưu ý lỗi sai phổ biến" cho giáo viên].`;
+
+            // Hiển thị kết quả ra màn hình
+            document.getElementById('promptOutput').textContent = promptTemplate;
+            document.getElementById('resultSection').classList.add('active');
+            
+            // Cuộn trang xuống mượt mà để xem kết quả
+            setTimeout(() => {
+                document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        // Copy text vào clipboard sử dụng API mới hoặc fallback
+        function copyPrompt() {
+            const promptText = document.getElementById('promptOutput').textContent;
+            
+            if (navigator.clipboard && window.isSecureContext) {
+                // Sử dụng Clipboard API nếu hỗ trợ
+                navigator.clipboard.writeText(promptText).then(showToast);
+            } else {
+                // Fallback (cho các môi trường iframe chặn clipboard)
+                const textArea = document.createElement("textarea");
+                textArea.value = promptText;
+                textArea.style.position = "fixed";
+                textArea.style.left = "-999999px";
+                textArea.style.top = "-999999px";
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast();
+                } catch (err) {
+                    console.error('Lỗi khi copy', err);
+                }
+                textArea.remove();
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
+
+```
